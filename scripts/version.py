@@ -244,6 +244,61 @@ def cmd_set(new: str, apply: bool, date: str | None) -> int:
     return 0
 
 
+def cmd_check_dist() -> int:
+    """校验 dist/ 里的 sdist 是否还跟得上仓库文档。
+
+    ``MANIFEST.in`` 有 ``recursive-include docs *.md``，所以每次改文档，已构建的 sdist
+    就悄悄旧了。这个检查只在本地有意义（``dist/`` 是 gitignore 的，CI 里不存在）。
+    """
+    dist_dir = ROOT / "dist"
+    tars = sorted(dist_dir.glob("llmwiki_suite-*.tar.gz"))
+    if not tars:
+        print("dist/ 下没有 sdist，跳过（未构建产物，不算不一致）")
+        return 0
+
+    current = source_version()
+    latest = tars[-1]
+    problems: list[str] = []
+    print(f"最新 sdist: {latest.name}")
+    print(f"真源版本  : {current}\n")
+
+    if latest.name != f"llmwiki_suite-{current}.tar.gz":
+        problems.append(f"最新 sdist 是 {latest.name}，与版本 {current} 不符")
+
+    import tarfile
+
+    def _norm(data: bytes) -> bytes:
+        # setuptools 打 sdist 时会把文本文件统一成 LF，而 Windows 工作区是 CRLF。
+        # 行尾差异不是「产物过期」，不归一则每次 git checkout 后都误报。
+        return data.replace(b"\r\n", b"\n")
+
+    with tarfile.open(latest) as tf:
+        names = tf.getnames()
+        top = names[0].split("/")[0]
+        prefix = top + "/"
+        mds = [n for n in names if n.endswith(".md")]
+        checked = 0
+        for member in mds:
+            rel = member[len(prefix):]
+            local = ROOT / rel
+            if not local.exists():
+                problems.append(f"{rel}：sdist 里有、仓库里没有（产物过期）")
+                continue
+            if _norm(tf.extractfile(member).read()) != _norm(local.read_bytes()):
+                problems.append(f"{rel}：内容不一致（sdist 旧于仓库）")
+            checked += 1
+        print(f"比对 {checked} 个 .md（sdist 共 {len(mds)} 个）")
+
+    print()
+    if problems:
+        for p in problems:
+            print(f"FAIL {p}")
+        print("\n修复：rm -rf dist build && python -m build")
+        return 1
+    print("OK   产物与仓库内容一致")
+    return 0
+
+
 def cmd_check_tag(tag: str) -> int:
     current = source_version()
     expected = f"v{current}"
@@ -268,6 +323,9 @@ def main(argv: list[str] | None = None) -> int:
     group.add_argument("--set", metavar="X.Y.Z", help="把版本号设为指定值")
     group.add_argument("--next", choices=("patch", "minor", "major"), help="打印下一个版本号")
     group.add_argument("--check-tag", metavar="TAG", help="校验 tag 与版本号一致（发版门禁）")
+    group.add_argument(
+        "--check-dist", action="store_true", help="校验 dist/ 的 sdist 是否落后于仓库文档"
+    )
     parser.add_argument("--apply", action="store_true", help="配合 --set：真正写盘")
     parser.add_argument(
         "--date",
@@ -278,6 +336,8 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.check:
         return cmd_check()
+    if args.check_dist:
+        return cmd_check_dist()
     if args.next:
         print(bump_semver(source_version(), args.next))
         return 0

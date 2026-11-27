@@ -160,7 +160,7 @@ P0 与 P1 的修复互不依赖；P2/P3 属计划体系的历史口径差异与�
 | P4-3 | `open_prs` 口径 | `per_page=1` + `len(pulls)` 恒 0/1，不能作为「无 PR」强证据 |
 | P4-4 | 计划类动作是否在仓库外发生 | HN 发帖、养号、PyPI 上传、CR 评审可能只在站外/本地；仓库内无记录，不能断言绝对未执行 |
 | P4-5 | 新建 `knowledge-base/` 是否应排除出索引 | ✅ **已决策并关闭（2026-11-26）**：不改 `DEFAULT_EXCLUDE_DIRS`（该值对所有用户库生效），改用根 `llmwiki.toml` 的 `[ingest].extra_exclude` 排除 `knowledge-base` / `project-records` / `deliverables` |
-| P4-6 | 陈旧产物清理 | ✅ **已关闭（2026-11-26）**：`dist/` 重建为 0.1.8（`build` + `twine check` 双 PASSED，仍 gitignore）、egg-info `0.1.8`、`.venv` editable dist-info `0.1.8`（`pip install -e .` 重装）、`bug_report.yml` placeholder `0.1.8`、pypi-guide 示例改 `<version>` 占位（不再写死）。唯一保留的 `v0.1.6` 是 `stats/` 历史快照，不属残留 |
+| P4-6 | 陈旧产物清理 | ✅ **已关闭（2026-11-26，2026-11-27 复检）**：`dist/` 重建为 0.1.8（`build` + `twine check` 双 PASSED，仍 gitignore）、egg-info `Version: 0.1.8`（SOURCES 70 条，不含 `scripts/`）、`.venv` editable dist-info `0.1.8`（`direct_url.json` 指向本地仓库）。2026-11-27 文档修订后复检**发现 sdist 已过期**——`MANIFEST.in` 含 `recursive-include docs *.md`，即包内带文档副本；重建后 sdist 内 35 个 `.md` 与仓库逐字节一致（按行尾归一后比较：setuptools 打包容统一成 LF，Windows 工作区是 CRLF，不归一会误报）。wheel 大小不变（`src/` 无改动），sdist 随 docs 增量略增（不记具体字节数——写死就会随下次文档修订再次失真）。新增 `scripts/version.py --check-dist` 防复发。`bug_report.yml` placeholder 与 pypi-guide 示例均改为不写死版本。唯一保留的 `v0.1.6` 是 `stats/` 历史快照，不属残留 |
 
 ## 8. 建议的收敛顺序
 

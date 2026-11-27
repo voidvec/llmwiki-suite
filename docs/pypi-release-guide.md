@@ -9,7 +9,7 @@ tags:
 difficulty: "intermediate"
 estimated_time: "15分钟"
 created: "2026-08-25"
-updated: "2026-11-26"
+updated: "2026-11-27"
 ---
 
 # 发布到 PyPI 操作指南
@@ -183,11 +183,20 @@ python scripts/version.py --check            # 应输出「全部一致」
 
 发版流程：`version.py --set` → 补 CHANGELOG 与基准 → 提交 → `git tag -a vX.Y.Z` → 推 tag（`release.yml` 先校验 tag 与版本号一致，再构建上传 PyPI + 建 GitHub Release）。
 
+另有一条**只在本地有效**的产物检查（`dist/` 是 gitignore 的，CI 里不存在）：
+
+```bash
+python scripts/version.py --check-dist
+```
+
+`MANIFEST.in` 有 `recursive-include docs *.md`——包里带文档副本。所以改完文档不重打包，sdist 里就悄悄留着旧文档；这条检查会把差异点名列出来。
+
 ---
 
 ## 发布避开坑（Checklist）
 
 - [ ] `twine check dist/*` 全 PASSED；
+- [ ] 改过 `docs/` 后重打过 sdist（`version.py --check-dist` 通过）；
 - [ ] 令牌 scope 只勾 `llmwiki-suite`，不建全账号 token；
 - [ ] token 只显一次，已妥善保存（密码管理器）；
 - [ ] .pypirc / env 不要提交进 git；

@@ -7,11 +7,13 @@ lint.py — 知识库健康巡检（LlmWiki Lint 阶段，自研核心）
   「separator/case + 子目录相对路径」归一——假阳性事故正是源于此。
   ⇒ wikilink 判死 + frontmatter 校验 + 受控词表 三检必须由本模块承担；lychee 只补外链。
 
-三检内容：
+四检内容：
   1. 链接判死（铁律，来自 kb_core）：wikilink 路径式/裸名分别解析 + 归一；md 相对链接
      按源文件目录相对解析；`#anchor` 校验章节存在。
   2. frontmatter 必填：title / description / tags / difficulty；difficulty ∈ 受控枚举。
   3. 受控词表：categories ∈ 配置词表（llmwiki.toml > 索引派生 > 套件默认，见 config.load_vocab）。
+  4. 代码围栏配平（kb_core.find_unclosed_fence）：未闭合的围栏会让渲染与索引把后文整段
+     吞成代码块——正文从检索里消失、链接检查也覆盖不到，且**不报错**，只能主动查。
 
 退出码：errors == 0 则 0（通过），否则 1（pre-commit / CI 据此阻断）。
 
@@ -29,7 +31,7 @@ import sys
 from .kb_core import (
     build_link_index, split_fm, strip_code,
     extract_headings, resolve_wikilink, resolve_md_link, heading_exists,
-    WIKILINK_RE, MD_LINK_RE, is_vendored,
+    WIKILINK_RE, MD_LINK_RE, is_vendored, find_unclosed_fence,
 )
 from .config import Config, load_vocab
 
@@ -88,6 +90,20 @@ def lint_file(rel, index, vocab, repo, strict=False):
         return []
     fm, body = doc["fm"], doc["body"]
     issues = []
+
+    # ---- 代码围栏配平（与 FM 无关：未闭合的围栏会静默吞掉后文） ----
+    # 先做，这样即使文档缺 frontmatter 提前返回，渲染级缺陷也不会被漏掉。
+    opener = find_unclosed_fence(body)
+    if opener:
+        ch, n, lineno = opener
+        issues.append({
+            # vendored（上游仓库元数据）不改写、也不进索引，报 error 只会逼人改第三方文件
+            "level": "warning" if is_vendored(rel) else "error",
+            "rule": "fence.unclosed",
+            "detail": ("代码围栏未闭合：正文第 %d 行的 `%s` 到文末没有匹配的闭围栏"
+                       "（渲染与索引会把后文整段吞成代码块，正文从检索里消失）"
+                       % (lineno, ch * n)),
+        })
 
     # ---- FM 缺失（vendored 除外） ----
     if fm is None:

@@ -35,6 +35,39 @@ CODE_FENCE_RE = re.compile(
     r"^(?:[ \t]*>)*[ \t]*(`{3,})[^\n]*\n.*?^(?:[ \t]*>)*[ \t]*\1`*[ \t]*$", re.S | re.M)
 INLINE_CODE_RE = re.compile(r"(?<!`)(`+)(?!`)([^\n]+?)(?<!`)\1(?!`)")
 
+# 单行围栏候选：缩进与引用块前缀的容忍度**刻意与 CODE_FENCE_RE 一致**（不限缩进），
+# 否则「索引侧会剥、lint 侧不算」的口径差会让未闭合的缩进围栏漏检。
+FENCE_LINE_RE = re.compile(
+    r"^(?:[ \t]*>)*[ \t]*(?P<run>`{3,}|~{3,})(?P<info>.*)$")
+
+
+def find_unclosed_fence(body):
+    """扫一遍正文，返回**到文末仍未闭合**的开围栏 `(字符, 长度, 正文行号)`，无则 None。
+
+    为什么需要：未闭合的围栏会让渲染与索引（`strip_code`/`strip_code_blocks`）把
+    后文整段吞成代码块——正文从索引里消失、`[[wikilink]]` 不再被链接检查覆盖，
+    而且**不报错**。这类缺陷只能靠配平检查主动发现。
+
+    配平规则按 CommonMark：
+      - 开围栏：3 个以上 `` ` `` 或 `~`，info 里不能含反引号（`` ``` ``` `` 是行内码，不是围栏）；
+      - 闭围栏：与开围栏**同字符**、长度**不短于**开围栏、且**不带 info**；
+      - 围栏内的其它围栏行只是代码内容，不参与配平（4 反引号块里的 ``` 不会误判）。
+    """
+    opener = None
+    for i, line in enumerate((body or "").split("\n"), 1):
+        m = FENCE_LINE_RE.match(line)
+        if not m:
+            continue
+        run, info = m.group("run"), m.group("info")
+        ch, n = run[0], len(run)
+        if opener is None:
+            if ch == "`" and "`" in info:
+                continue
+            opener = (ch, n, i)
+        elif ch == opener[0] and n >= opener[1] and not info.strip():
+            opener = None
+    return opener
+
 # 链接提取（在剥掉代码块/内联代码之后进行，否则 C++ `[[T]]`、bash `[[ =~ ]]` 误报）。
 WIKILINK_RE = re.compile(r"\[\[([^\]]+?)\]\]")
 MD_LINK_RE = re.compile(r"\[(?P<text>[^\]]*?)\]\((?P<target>[^)]+?)\)")

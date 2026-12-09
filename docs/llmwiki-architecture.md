@@ -1,5 +1,5 @@
 ---
-title: "LlmWiki 架构梳理（分层 + 微信通道）"
+title: "LlmWiki 整体系统架构梳理（分层 + 微信通道）"
 description: "重新梳理本地知识库服务的完整架构：索引/召回/应答编排/通道/传输五层，并把腾讯 iLink Bot API 定为个人微信首选通道（替代 Wechaty 商业 puppet）。"
 categories: ['知识库规范', '软件架构']
 tags:
@@ -15,7 +15,7 @@ updated: "2026-08-24"
 version: "2.0"
 ---
 
-# LlmWiki 架构梳理（分层 + 微信通道）
+# LlmWiki 整体系统架构梳理（分层 + 微信通道）
 
 > 角色：Software Architect。本文把 llmwiki-suite 套件的**已实现**架构完整梳理一遍，
 > 重点：**应答编排 + 通道层**与传输解耦的清晰分层，

@@ -1,0 +1,20 @@
+{
+  "date": "2026-12-09",
+  "fetched_at": "2026-12-09T12:23:13+0000",
+  "pypi": {
+    "package": "llmwiki-suite",
+    "last_day": 3,
+    "last_week": 58,
+    "last_month": 409,
+    "error": null
+  },
+  "github": {
+    "stars": null,
+    "forks": null,
+    "open_issues": 0,
+    "open_prs": null,
+    "latest_release": null,
+    "latest_release_at": null,
+    "error": "repo: HTTP 403 | pulls: HTTP 403"
+  }
+}

@@ -1,6 +1,6 @@
 ---
 title: 项目定位、业务背景与边界
-description: 产品定位、目标用户、与 RAG 和 Obsidian 的对比及明确非目标
+description: "llmwiki-suite 的项目定位与边界：把 Markdown 笔记编译成个人知识库的方法论、只监听本机的暴露形态与 Classic RAG 的差异。"
 tags: ["产品", "定位", "Non-Goals"]
 difficulty: beginner
 categories: ["参考手册"]

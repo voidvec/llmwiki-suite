@@ -1,6 +1,6 @@
 ---
 title: 配置三层模型与运行入口全景
-description: 默认值、llmwiki.toml 与环境变量三层配置，运行入口矩阵与退出码总表
+description: "llmwiki 的三层配置模型与运行入口：默认常量、用户 TOML 与环境变量的实际覆盖范围，9 个 CLI 子命令导览。"
 tags: ["配置", "CLI", "环境变量", "退出码"]
 difficulty: intermediate
 categories: ["参考手册"]

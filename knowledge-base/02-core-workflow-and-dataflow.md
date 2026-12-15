@@ -1,6 +1,6 @@
 ---
 title: 核心业务流程与数据流
-description: 从笔记到问答的端到端流程、索引刷新三条路径与产物生命周期
+description: "llmwiki 核心业务流程与数据流：五步接入主链路、索引重建的历史口径与代码口径差异，以及去重 hash 的边界。"
 tags: ["流程", "ingest", "index", "产物"]
 difficulty: intermediate
 categories: ["软件架构"]

@@ -1,6 +1,6 @@
 ---
 title: 通道体系、服务层与安全边界
-description: 四类通道的驱动模型、端点与验签、SSE 事件、鉴权范围与安全边界
+description: "llmwiki 的通道体系与服务层：Webhook 与轮询两类驱动的通道对照、FastAPI 服务层装配，以及只保护问答端点的安全边界。"
 tags: ["通道", "Webhook", "iLink", "安全"]
 difficulty: advanced
 categories: ["软件架构"]

@@ -1,6 +1,6 @@
 ---
 title: 关键概念与术语词典
-description: 项目高频术语的统一定义、多义冲突与来源口径
+description: "llmwiki 的三套语言词典：工程实现术语、用户文档措辞与产品运营概念，重点辨析两处最易误用的口径。"
 tags: ["术语", "词典", "口径"]
 difficulty: beginner
 categories: ["参考手册"]

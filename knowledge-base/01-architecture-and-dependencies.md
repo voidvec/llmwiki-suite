@@ -1,6 +1,6 @@
 ---
 title: 系统架构、模块与依赖关系
-description: 六层模块依赖图、共享内核 kb_core、循环依赖规避与索引产物 schema
+description: "llmwiki 的六层模块架构与依赖关系：14 个核心模块加通道层、单向依赖无循环的设计，与架构文档口径的勘误。"
 tags: ["架构", "模块依赖", "数据契约"]
 difficulty: advanced
 categories: ["软件架构"]

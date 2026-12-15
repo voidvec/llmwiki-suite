@@ -79,7 +79,7 @@ llmwiki index          # 4. 建检索索引
 llmwiki query "..."    # 5. 检索 / 问答
 ```
 
-可选：`llmwiki lint`（巡检断链/词表）、`llmwiki eval`（召回质量评估：recall@k / MRR）、
+可选：`llmwiki lint`（巡检断链/词表/围栏配平）、`llmwiki eval`（召回质量评估：recall@k / MRR）、
 `llmwiki serve`（启动 HTTP 问答服务，需 `serve` extras）。
 
 ## 命令一览
@@ -90,7 +90,7 @@ llmwiki query "..."    # 5. 检索 / 问答
 | `llmwiki ingest` | 扫描笔记，补齐 frontmatter，规范化 wikilink 命名 |
 | `llmwiki index` | 生成 BM25 + wikilink 图检索索引（`kb-index.json`） |
 | `llmwiki query "..."` | 召回最相关章节；配置 `LLM_WIKI_API_KEY` 后基于召回结果生成完整回答 |
-| `llmwiki lint` | 巡检：断链、词表越界、命名规范 |
+| `llmwiki lint` | 巡检：断链、词表越界、命名规范、围栏配平 |
 | `llmwiki health` | 知识库健康分 0-100（frontmatter 完整性 / 链接健壮性 / 新鲜度），输出自包含 HTML + JSON 报告，零依赖离线可跑（经验版 Beta，健康度参考值） |
 | `llmwiki categories-sync` | 从索引派生全部实际类别并写回 `llmwiki.toml`（`--apply` 写入） |
 | `llmwiki eval` | 用 `<repo>/eval_queries.json` 跑 recall@k / MRR；无评估集可 `--seed` 采样生成，`--demo` 跑内置示例集（`--chart` 输出自包含 SVG 图） |

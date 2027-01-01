@@ -1,0 +1,20 @@
+{
+  "date": "2027-01-01",
+  "fetched_at": "2027-01-01T07:53:48+0000",
+  "pypi": {
+    "package": "llmwiki-suite",
+    "last_day": 14,
+    "last_week": 90,
+    "last_month": 256,
+    "error": null
+  },
+  "github": {
+    "stars": 1,
+    "forks": 0,
+    "open_issues": 0,
+    "open_prs": 0,
+    "latest_release": "v0.1.8",
+    "latest_release_at": "2026-11-26T03:48:46Z",
+    "error": null
+  }
+}
